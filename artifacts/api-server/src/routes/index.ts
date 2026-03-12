@@ -1,5 +1,6 @@
 import { Router } from "express";
 import health from "./health.js";
+import authRouter from "./auth.js";
 import portfolio from "./portfolio.js";
 import analytics from "./analytics.js";
 import optimization from "./optimization.js";
@@ -12,6 +13,7 @@ import stress from "./stress.js";
 const router = Router();
 
 router.use(health);
+router.use(authRouter);
 router.use(portfolio);
 router.use(analytics);
 router.use(optimization);

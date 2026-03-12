@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useOptimizePortfolio } from "@workspace/api-client-react";
-import { OptimizationRequestMethod } from "@workspace/api-client-react/src/generated/api.schemas";
+import { OptimizationRequestMethod } from "@workspace/api-client-react";
 import { StatBox } from "@/components/ui/StatBox";
 import { Badge } from "@/components/ui/Badge";
 import { formatPercent } from "@/lib/utils";

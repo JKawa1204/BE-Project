@@ -380,6 +380,22 @@ export interface StressTestResult {
   bestScenario: string;
 }
 
+export interface AuthUser {
+  id: string;
+  email?: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  profileImageUrl?: string | null;
+}
+
+export interface AuthUserEnvelope {
+  user: AuthUser | null;
+}
+
+export type BeginBrowserLoginParams = {
+  returnTo?: string;
+};
+
 export type GetStockAnalysisParams = {
   period?: string;
 };

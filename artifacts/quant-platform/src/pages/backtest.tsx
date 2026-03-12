@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useRunBacktest } from "@workspace/api-client-react";
-import { BacktestRequestStrategy } from "@workspace/api-client-react/src/generated/api.schemas";
+import { BacktestRequestStrategy } from "@workspace/api-client-react";
 import { StatBox } from "@/components/ui/StatBox";
 import { Badge } from "@/components/ui/Badge";
 import { formatCurrency, formatPercent } from "@/lib/utils";
