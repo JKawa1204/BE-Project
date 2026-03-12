@@ -1,0 +1,326 @@
+You are a senior full-stack engineer and quantitative developer.
+Your task is to build a complete **AI-driven portfolio optimization and derivatives analytics platform** for a final year engineering project.
+
+The system must include **machine learning models, financial models, portfolio optimization, options analytics, and a full web application**.
+
+I want you to **generate the complete project architecture, folder structure, backend code, frontend code structure, ML pipeline, and database design**.
+
+Do not give only explanations — **write actual working code templates and system structure**.
+
+---
+
+PROJECT GOAL
+
+Build a web platform where a user can:
+
+• Create an account and login
+• Add stocks and options to a portfolio
+• Analyze stocks and options
+• Predict prices using ML models
+• Detect option mispricing
+• Optimize portfolio allocation
+• Analyze risk metrics
+• Backtest strategies
+• View macroeconomic news by country
+• Run simulations using historical data
+
+The system should combine **financial engineering + machine learning + full stack development**.
+
+---
+
+TECH STACK
+
+Frontend:
+Next.js / React
+Tailwind CSS
+Chart.js or D3.js for visualization
+Interactive world map using react-simple-maps
+
+Backend:
+Python FastAPI
+
+Machine Learning:
+Python
+Pandas
+NumPy
+Scikit-learn
+TensorFlow or PyTorch
+Statsmodels
+XGBoost
+
+Database:
+PostgreSQL
+
+Data APIs:
+Yahoo Finance API
+NSE option chain
+News API
+
+---
+
+CORE SYSTEM MODULES
+
+1. Authentication System
+
+User signup/login
+JWT authentication
+User portfolio stored in database
+
+---
+
+2. Dashboard Page
+
+Show:
+
+• Total portfolio value
+• Daily return
+• Portfolio allocation chart
+• Volatility
+• Sharpe ratio
+
+---
+
+3. Portfolio Page
+
+Users can add assets:
+
+Stocks or Options
+
+Portfolio table should store:
+
+asset_name
+asset_type
+quantity
+buy_price
+current_price
+
+---
+
+4. Stock / Option Analysis Page
+
+Display:
+
+Price chart
+Volume chart
+Volatility indicators
+
+ML predictions from models:
+
+ARIMA
+LSTM
+XGBoost
+
+Show predicted price and expected return.
+
+---
+
+5. Option Analytics Module
+
+Implement options analytics including:
+
+Black-Scholes pricing model
+
+Option Greeks:
+
+Delta
+Gamma
+Theta
+Vega
+Rho
+
+Detect option mispricing:
+
+mispricing = market_price − theoretical_price
+
+Display whether option is:
+
+• overpriced
+• underpriced
+
+---
+
+6. Volatility Forecasting
+
+Implement models to forecast volatility:
+
+GARCH
+LSTM volatility forecasting
+
+Compare:
+
+predicted volatility vs market implied volatility.
+
+---
+
+7. Portfolio Optimization Engine
+
+Implement:
+
+Mean-Variance Optimization
+Maximum Sharpe Ratio optimization
+Risk Parity
+
+Output:
+
+Optimal portfolio weights.
+
+Give recommendations such as:
+
+Buy
+Sell
+Hold
+
+---
+
+8. Risk Analytics Module
+
+Calculate:
+
+Value at Risk (VaR)
+Conditional VaR
+Sharpe ratio
+Beta
+Maximum drawdown
+
+Display risk dashboard.
+
+---
+
+9. Market Regime Detection
+
+Detect market regimes using ML:
+
+Bull market
+Bear market
+High volatility
+Sideways market
+
+Possible algorithms:
+
+Hidden Markov Model
+Clustering
+
+---
+
+10. Strategy Simulator / Backtesting Engine
+
+User should be able to test strategies on historical data.
+
+Example strategies:
+
+Buy when ML prediction > 5%
+Sell when prediction < -2%
+
+Show metrics:
+
+Total return
+Sharpe ratio
+Max drawdown
+Portfolio growth chart
+
+---
+
+11. News Intelligence Module
+
+World map page where user clicks a country.
+
+Show:
+
+Latest financial news
+Market sentiment analysis using NLP.
+
+Use sentiment models such as:
+
+VADER or FinBERT.
+
+---
+
+12. Explainable AI Module
+
+Explain ML predictions using:
+
+SHAP values
+Feature importance
+
+Show which features influence predictions.
+
+---
+
+13. Reinforcement Learning Trading Agent
+
+Create a simple RL trading agent.
+
+Actions:
+
+Buy
+Sell
+Hold
+
+Reward:
+
+Portfolio return.
+
+Algorithms can include:
+
+Q-learning or Deep Q Network.
+
+---
+
+14. Stress Testing Engine
+
+Simulate extreme scenarios:
+
+Market crash
+Volatility spike
+Interest rate change
+
+Show portfolio impact.
+
+---
+
+SYSTEM ARCHITECTURE
+
+Design a modular architecture with layers:
+
+Frontend Layer
+Backend API Layer
+ML Engine
+Data Layer
+
+Include a diagram and explanation of how data flows between these components.
+
+---
+
+ML MODELS
+
+Implement pipelines for:
+
+ARIMA price prediction
+LSTM price prediction
+XGBoost regression
+
+Assume historical price data is available.
+
+I also have Jupyter notebooks for these models that can be integrated.
+
+Design the ML pipeline so these models can be plugged in.
+
+---
+
+OUTPUT REQUIRED
+
+1. Complete folder structure
+2. Backend FastAPI project with endpoints
+3. Frontend Next.js structure
+4. Database schema
+5. ML pipeline code
+6. Options analytics module
+7. Portfolio optimization code
+8. Backtesting framework
+9. Instructions to run the project locally
+
+Generate clean, modular, production-style code.
+
+Do not simplify the system.
+
+Build it as if it were a **real quantitative analytics platform**.

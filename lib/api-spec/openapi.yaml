@@ -1,22 +1,37 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: QuantEdge Portfolio Analytics API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: portfolio
+    description: Portfolio management
+  - name: analytics
+    description: Stock and option analytics
+  - name: optimization
+    description: Portfolio optimization
+  - name: risk
+    description: Risk analytics
+  - name: backtesting
+    description: Strategy backtesting
+  - name: news
+    description: News and sentiment
+  - name: market
+    description: Market data and regime detection
+  - name: stress
+    description: Stress testing
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +39,255 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /portfolio:
+    get:
+      operationId: getPortfolio
+      tags: [portfolio]
+      summary: Get all portfolio assets
+      responses:
+        "200":
+          description: Portfolio assets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PortfolioAsset"
+    post:
+      operationId: addAsset
+      tags: [portfolio]
+      summary: Add an asset to the portfolio
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AddAssetRequest"
+      responses:
+        "201":
+          description: Asset added
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioAsset"
+
+  /portfolio/{id}:
+    delete:
+      operationId: deleteAsset
+      tags: [portfolio]
+      summary: Remove an asset from the portfolio
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Asset deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DeleteResponse"
+
+  /portfolio/summary:
+    get:
+      operationId: getPortfolioSummary
+      tags: [portfolio]
+      summary: Get portfolio summary metrics
+      responses:
+        "200":
+          description: Portfolio summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PortfolioSummary"
+
+  /analytics/stock/{symbol}:
+    get:
+      operationId: getStockAnalysis
+      tags: [analytics]
+      summary: Get stock price data and ML predictions
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: period
+          in: query
+          required: false
+          schema:
+            type: string
+            default: "1y"
+      responses:
+        "200":
+          description: Stock analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StockAnalysis"
+
+  /analytics/options:
+    post:
+      operationId: analyzeOption
+      tags: [analytics]
+      summary: Black-Scholes option pricing and Greeks
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OptionAnalysisRequest"
+      responses:
+        "200":
+          description: Option analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OptionAnalysis"
+
+  /analytics/volatility/{symbol}:
+    get:
+      operationId: getVolatilityForecast
+      tags: [analytics]
+      summary: Get volatility forecast (GARCH-style)
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Volatility forecast
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VolatilityForecast"
+
+  /optimization:
+    post:
+      operationId: optimizePortfolio
+      tags: [optimization]
+      summary: Optimize portfolio allocation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/OptimizationRequest"
+      responses:
+        "200":
+          description: Optimization result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/OptimizationResult"
+
+  /risk:
+    post:
+      operationId: calculateRisk
+      tags: [risk]
+      summary: Calculate portfolio risk metrics
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RiskRequest"
+      responses:
+        "200":
+          description: Risk metrics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskMetrics"
+
+  /market/regime/{symbol}:
+    get:
+      operationId: detectMarketRegime
+      tags: [market]
+      summary: Detect current market regime
+      parameters:
+        - name: symbol
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Market regime
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MarketRegime"
+
+  /backtesting:
+    post:
+      operationId: runBacktest
+      tags: [backtesting]
+      summary: Run strategy backtest
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BacktestRequest"
+      responses:
+        "200":
+          description: Backtest results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BacktestResult"
+
+  /news:
+    get:
+      operationId: getNews
+      tags: [news]
+      summary: Get financial news with sentiment
+      parameters:
+        - name: country
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: query
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        "200":
+          description: News articles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/NewsArticle"
+
+  /stress-test:
+    post:
+      operationId: runStressTest
+      tags: [stress]
+      summary: Run portfolio stress test
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/StressTestRequest"
+      responses:
+        "200":
+          description: Stress test results
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StressTestResult"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +298,655 @@ components:
       required:
         - status
 
+    PortfolioAsset:
+      type: object
+      properties:
+        id:
+          type: integer
+        assetName:
+          type: string
+        assetType:
+          type: string
+          enum: [stock, option]
+        symbol:
+          type: string
+        quantity:
+          type: number
+        buyPrice:
+          type: number
+        currentPrice:
+          type: number
+        marketValue:
+          type: number
+        pnl:
+          type: number
+        pnlPercent:
+          type: number
+        createdAt:
+          type: string
+      required:
+        - id
+        - assetName
+        - assetType
+        - symbol
+        - quantity
+        - buyPrice
+        - currentPrice
+        - marketValue
+        - pnl
+        - pnlPercent
+        - createdAt
+
+    AddAssetRequest:
+      type: object
+      properties:
+        assetName:
+          type: string
+        assetType:
+          type: string
+          enum: [stock, option]
+        symbol:
+          type: string
+        quantity:
+          type: number
+        buyPrice:
+          type: number
+      required:
+        - assetName
+        - assetType
+        - symbol
+        - quantity
+        - buyPrice
+
+    DeleteResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+        - message
+
+    PortfolioSummary:
+      type: object
+      properties:
+        totalValue:
+          type: number
+        totalCost:
+          type: number
+        totalPnl:
+          type: number
+        totalPnlPercent:
+          type: number
+        dailyReturn:
+          type: number
+        sharpeRatio:
+          type: number
+        volatility:
+          type: number
+        beta:
+          type: number
+        assetCount:
+          type: integer
+        allocationByType:
+          type: object
+          additionalProperties:
+            type: number
+      required:
+        - totalValue
+        - totalCost
+        - totalPnl
+        - totalPnlPercent
+        - dailyReturn
+        - sharpeRatio
+        - volatility
+        - beta
+        - assetCount
+        - allocationByType
+
+    PricePoint:
+      type: object
+      properties:
+        date:
+          type: string
+        open:
+          type: number
+        high:
+          type: number
+        low:
+          type: number
+        close:
+          type: number
+        volume:
+          type: number
+      required:
+        - date
+        - open
+        - high
+        - low
+        - close
+        - volume
+
+    MLPrediction:
+      type: object
+      properties:
+        model:
+          type: string
+        predictedPrice:
+          type: number
+        expectedReturn:
+          type: number
+        confidence:
+          type: number
+        direction:
+          type: string
+          enum: [bullish, bearish, neutral]
+      required:
+        - model
+        - predictedPrice
+        - expectedReturn
+        - confidence
+        - direction
+
+    StockAnalysis:
+      type: object
+      properties:
+        symbol:
+          type: string
+        currentPrice:
+          type: number
+        priceHistory:
+          type: array
+          items:
+            $ref: "#/components/schemas/PricePoint"
+        predictions:
+          type: array
+          items:
+            $ref: "#/components/schemas/MLPrediction"
+        technicalIndicators:
+          $ref: "#/components/schemas/TechnicalIndicators"
+        impliedVolatility:
+          type: number
+        historicalVolatility:
+          type: number
+      required:
+        - symbol
+        - currentPrice
+        - priceHistory
+        - predictions
+        - technicalIndicators
+        - impliedVolatility
+        - historicalVolatility
+
+    TechnicalIndicators:
+      type: object
+      properties:
+        rsi:
+          type: number
+        macd:
+          type: number
+        macdSignal:
+          type: number
+        sma20:
+          type: number
+        sma50:
+          type: number
+        bollingerUpper:
+          type: number
+        bollingerLower:
+          type: number
+        atr:
+          type: number
+      required:
+        - rsi
+        - macd
+        - macdSignal
+        - sma20
+        - sma50
+        - bollingerUpper
+        - bollingerLower
+        - atr
+
+    OptionAnalysisRequest:
+      type: object
+      properties:
+        underlyingPrice:
+          type: number
+        strikePrice:
+          type: number
+        timeToExpiry:
+          type: number
+        riskFreeRate:
+          type: number
+        volatility:
+          type: number
+        optionType:
+          type: string
+          enum: [call, put]
+        marketPrice:
+          type: number
+      required:
+        - underlyingPrice
+        - strikePrice
+        - timeToExpiry
+        - riskFreeRate
+        - volatility
+        - optionType
+
+    OptionGreeks:
+      type: object
+      properties:
+        delta:
+          type: number
+        gamma:
+          type: number
+        theta:
+          type: number
+        vega:
+          type: number
+        rho:
+          type: number
+      required:
+        - delta
+        - gamma
+        - theta
+        - vega
+        - rho
+
+    OptionAnalysis:
+      type: object
+      properties:
+        theoreticalPrice:
+          type: number
+        marketPrice:
+          type: number
+        mispricing:
+          type: number
+        mispricingStatus:
+          type: string
+          enum: [overpriced, underpriced, fairly_priced]
+        greeks:
+          $ref: "#/components/schemas/OptionGreeks"
+        impliedVolatility:
+          type: number
+        intrinsicValue:
+          type: number
+        timeValue:
+          type: number
+      required:
+        - theoreticalPrice
+        - greeks
+        - impliedVolatility
+        - intrinsicValue
+        - timeValue
+        - mispricingStatus
+
+    VolatilityForecast:
+      type: object
+      properties:
+        symbol:
+          type: string
+        historicalVolatility:
+          type: number
+        forecastedVolatility:
+          type: number
+        impliedVolatility:
+          type: number
+        volRegime:
+          type: string
+          enum: [low, normal, high, extreme]
+        forecast:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              volatility:
+                type: number
+            required:
+              - date
+              - volatility
+      required:
+        - symbol
+        - historicalVolatility
+        - forecastedVolatility
+        - impliedVolatility
+        - volRegime
+        - forecast
+
+    OptimizationRequest:
+      type: object
+      properties:
+        symbols:
+          type: array
+          items:
+            type: string
+        method:
+          type: string
+          enum: [mean_variance, max_sharpe, risk_parity]
+        riskFreeRate:
+          type: number
+      required:
+        - symbols
+        - method
+
+    AssetWeight:
+      type: object
+      properties:
+        symbol:
+          type: string
+        weight:
+          type: number
+        recommendation:
+          type: string
+          enum: [buy, sell, hold]
+        currentWeight:
+          type: number
+      required:
+        - symbol
+        - weight
+        - recommendation
+        - currentWeight
+
+    OptimizationResult:
+      type: object
+      properties:
+        method:
+          type: string
+        weights:
+          type: array
+          items:
+            $ref: "#/components/schemas/AssetWeight"
+        expectedReturn:
+          type: number
+        expectedVolatility:
+          type: number
+        sharpeRatio:
+          type: number
+        efficientFrontier:
+          type: array
+          items:
+            type: object
+            properties:
+              risk:
+                type: number
+              return:
+                type: number
+            required:
+              - risk
+              - return
+      required:
+        - method
+        - weights
+        - expectedReturn
+        - expectedVolatility
+        - sharpeRatio
+        - efficientFrontier
+
+    RiskRequest:
+      type: object
+      properties:
+        symbols:
+          type: array
+          items:
+            type: string
+        weights:
+          type: array
+          items:
+            type: number
+        confidenceLevel:
+          type: number
+      required:
+        - symbols
+        - weights
+
+    RiskMetrics:
+      type: object
+      properties:
+        var95:
+          type: number
+        var99:
+          type: number
+        cvar95:
+          type: number
+        cvar99:
+          type: number
+        sharpeRatio:
+          type: number
+        beta:
+          type: number
+        maxDrawdown:
+          type: number
+        volatility:
+          type: number
+        informationRatio:
+          type: number
+        sortinoRatio:
+          type: number
+      required:
+        - var95
+        - var99
+        - cvar95
+        - cvar99
+        - sharpeRatio
+        - beta
+        - maxDrawdown
+        - volatility
+        - informationRatio
+        - sortinoRatio
+
+    MarketRegime:
+      type: object
+      properties:
+        symbol:
+          type: string
+        regime:
+          type: string
+          enum: [bull, bear, high_volatility, sideways]
+        confidence:
+          type: number
+        description:
+          type: string
+        indicators:
+          type: object
+          properties:
+            trend:
+              type: number
+            volatility:
+              type: number
+            momentum:
+              type: number
+          required:
+            - trend
+            - volatility
+            - momentum
+      required:
+        - symbol
+        - regime
+        - confidence
+        - description
+        - indicators
+
+    BacktestRequest:
+      type: object
+      properties:
+        symbol:
+          type: string
+        strategy:
+          type: string
+          enum: [ml_prediction, moving_average, rsi, buy_hold]
+        buyThreshold:
+          type: number
+        sellThreshold:
+          type: number
+        initialCapital:
+          type: number
+        period:
+          type: string
+      required:
+        - symbol
+        - strategy
+        - initialCapital
+
+    TradeEntry:
+      type: object
+      properties:
+        date:
+          type: string
+        action:
+          type: string
+          enum: [buy, sell, hold]
+        price:
+          type: number
+        portfolioValue:
+          type: number
+      required:
+        - date
+        - action
+        - price
+        - portfolioValue
+
+    BacktestResult:
+      type: object
+      properties:
+        symbol:
+          type: string
+        strategy:
+          type: string
+        totalReturn:
+          type: number
+        sharpeRatio:
+          type: number
+        maxDrawdown:
+          type: number
+        winRate:
+          type: number
+        totalTrades:
+          type: integer
+        annualizedReturn:
+          type: number
+        trades:
+          type: array
+          items:
+            $ref: "#/components/schemas/TradeEntry"
+        equityCurve:
+          type: array
+          items:
+            type: object
+            properties:
+              date:
+                type: string
+              value:
+                type: number
+            required:
+              - date
+              - value
+      required:
+        - symbol
+        - strategy
+        - totalReturn
+        - sharpeRatio
+        - maxDrawdown
+        - winRate
+        - totalTrades
+        - annualizedReturn
+        - trades
+        - equityCurve
+
+    NewsArticle:
+      type: object
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        url:
+          type: string
+        publishedAt:
+          type: string
+        source:
+          type: string
+        country:
+          type: string
+        sentiment:
+          type: string
+          enum: [positive, negative, neutral]
+        sentimentScore:
+          type: number
+      required:
+        - id
+        - title
+        - description
+        - url
+        - publishedAt
+        - source
+        - country
+        - sentiment
+        - sentimentScore
+
+    StressTestRequest:
+      type: object
+      properties:
+        symbols:
+          type: array
+          items:
+            type: string
+        weights:
+          type: array
+          items:
+            type: number
+        scenarios:
+          type: array
+          items:
+            type: string
+            enum: [market_crash, volatility_spike, rate_hike, rate_cut, recession, tech_selloff]
+        portfolioValue:
+          type: number
+      required:
+        - symbols
+        - weights
+        - portfolioValue
+
+    ScenarioResult:
+      type: object
+      properties:
+        scenario:
+          type: string
+        impact:
+          type: number
+        portfolioValueAfter:
+          type: number
+        description:
+          type: string
+        worstCaseAsset:
+          type: string
+      required:
+        - scenario
+        - impact
+        - portfolioValueAfter
+        - description
+        - worstCaseAsset
+
+    StressTestResult:
+      type: object
+      properties:
+        portfolioValue:
+          type: number
+        scenarios:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScenarioResult"
+        worstScenario:
+          type: string
+        bestScenario:
+          type: string
+      required:
+        - portfolioValue
+        - scenarios
+        - worstScenario
+        - bestScenario
