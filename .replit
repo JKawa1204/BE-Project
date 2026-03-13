@@ -24,3 +24,10 @@ expertMode = true
 [postMerge]
 path = "scripts/post-merge.sh"
 timeoutMs = 20000
+
+[userenv]
+
+[userenv.shared]
+TWITTER_BEARER_TOKEN = "AAAAAAAAAAAAAAAAAAAAAKTw8AEAAAAAM9ok5zS%2FEflNzkrzxOqOUtYlzxk%3DDRFzN0EGfxBYWmLlGujeOFy3Erh5fic53bAbwVUrrt6ilTVxar"
+NEON_DATABASE_URL = "postgresql://neondb_owner:npg_kKh2SsxRWy4t@ep-cool-cell-an0fsv73-pooler.c-6.us-east-1.aws.neon.tech/neondb?sslmode=require"
+JWT_SECRET = "b4ecc84d5ebf3fc08e8061c571a6e5fcc29fd703e186561c9eb45943f778ed988d3659500afa2eb8701876f8f975e4ff932713f09f6d66c6e50f853b226179a2"

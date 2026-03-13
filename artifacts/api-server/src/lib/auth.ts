@@ -1,86 +1,62 @@
-import * as client from "openid-client";
-import crypto from "crypto";
+import jwt from "jsonwebtoken";
 import { type Request, type Response } from "express";
-import { db, sessionsTable } from "@workspace/db";
-import { eq } from "drizzle-orm";
 import type { AuthUser } from "@workspace/api-zod";
 
-export const ISSUER_URL = process.env.ISSUER_URL ?? "https://replit.com/oidc";
-export const SESSION_COOKIE = "sid";
-export const SESSION_TTL = 7 * 24 * 60 * 60 * 1000;
+export const JWT_COOKIE = "token";
+export const JWT_TTL_SECONDS = 7 * 24 * 60 * 60; // 7 days
 
-export interface SessionData {
-  user: AuthUser;
-  access_token: string;
-  refresh_token?: string;
-  expires_at?: number;
+function getSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret) throw new Error("JWT_SECRET env var is not set");
+  return secret;
 }
 
-let oidcConfig: client.Configuration | null = null;
-
-export async function getOidcConfig(): Promise<client.Configuration> {
-  if (!oidcConfig) {
-    oidcConfig = await client.discovery(
-      new URL(ISSUER_URL),
-      process.env.REPL_ID!,
-    );
-  }
-  return oidcConfig;
+export function signToken(user: AuthUser): string {
+  return jwt.sign(
+    {
+      sub: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+    },
+    getSecret(),
+    { expiresIn: JWT_TTL_SECONDS },
+  );
 }
 
-export async function createSession(data: SessionData): Promise<string> {
-  const sid = crypto.randomBytes(32).toString("hex");
-  await db.insert(sessionsTable).values({
-    sid,
-    sess: data as unknown as Record<string, unknown>,
-    expire: new Date(Date.now() + SESSION_TTL),
-  });
-  return sid;
-}
-
-export async function getSession(sid: string): Promise<SessionData | null> {
-  const [row] = await db
-    .select()
-    .from(sessionsTable)
-    .where(eq(sessionsTable.sid, sid));
-
-  if (!row || row.expire < new Date()) {
-    if (row) await deleteSession(sid);
+export function verifyToken(token: string): AuthUser | null {
+  try {
+    const payload = jwt.verify(token, getSecret()) as jwt.JwtPayload;
+    return {
+      id: payload.sub as string,
+      email: payload.email ?? null,
+      firstName: payload.firstName ?? null,
+      lastName: payload.lastName ?? null,
+      profileImageUrl: null,
+    };
+  } catch {
     return null;
   }
-
-  return row.sess as unknown as SessionData;
 }
 
-export async function updateSession(
-  sid: string,
-  data: SessionData,
-): Promise<void> {
-  await db
-    .update(sessionsTable)
-    .set({
-      sess: data as unknown as Record<string, unknown>,
-      expire: new Date(Date.now() + SESSION_TTL),
-    })
-    .where(eq(sessionsTable.sid, sid));
+export function setAuthCookie(res: Response, token: string) {
+  res.cookie(JWT_COOKIE, token, {
+    httpOnly: true,
+    secure: true,
+    sameSite: "lax",
+    path: "/",
+    maxAge: JWT_TTL_SECONDS * 1000,
+  });
 }
 
-export async function deleteSession(sid: string): Promise<void> {
-  await db.delete(sessionsTable).where(eq(sessionsTable.sid, sid));
+export function clearAuthCookie(res: Response) {
+  res.clearCookie(JWT_COOKIE, { path: "/" });
 }
 
-export async function clearSession(
-  res: Response,
-  sid?: string,
-): Promise<void> {
-  if (sid) await deleteSession(sid);
-  res.clearCookie(SESSION_COOKIE, { path: "/" });
-}
-
-export function getSessionId(req: Request): string | undefined {
-  const authHeader = req.headers["authorization"];
-  if (authHeader?.startsWith("Bearer ")) {
-    return authHeader.slice(7);
-  }
-  return req.cookies?.[SESSION_COOKIE];
+export function extractToken(req: Request): string | null {
+  const fromCookie = req.cookies?.[JWT_COOKIE];
+  if (fromCookie) return fromCookie;
+  const auth = req.headers["authorization"];
+  if (auth?.startsWith("Bearer ")) return auth.slice(7);
+  return null;
 }
