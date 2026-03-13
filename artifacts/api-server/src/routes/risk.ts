@@ -2,7 +2,7 @@ import { Router } from "express";
 import { CalculateRiskBody, CalculateRiskResponse } from "@workspace/api-zod";
 import { fetchOHLCV } from "../lib/marketData.js";
 import {
-  calcReturns, calcVaR, calcCVaR, sharpeRatio,
+  calcReturns, calcVaR, calcCVaR, sharpeRatio, sortinoRatio as calcSortino,
   historicalVolatility, maxDrawdown,
 } from "../lib/finance.js";
 
@@ -64,12 +64,7 @@ router.post("/risk", async (req, res) => {
     }
 
     const mean = portReturns.reduce((a, b) => a + b, 0) / portReturns.length;
-    const std = Math.sqrt(portReturns.reduce((s, r) => s + (r - mean) ** 2, 0) / portReturns.length);
-    const downside = portReturns.filter(r => r < 0);
-    const downsideStd = downside.length > 0
-      ? Math.sqrt(downside.reduce((s, r) => s + r * r, 0) / downside.length)
-      : std;
-    const sortinoRatio = downsideStd > 0 ? (mean * 252 - 0.05) / (downsideStd * Math.sqrt(252)) : 0;
+    const sortino = calcSortino(portReturns);
     const informationRatio = vol > 0 ? (mean * 252 - 0.10) / vol : 0;
 
     const response = CalculateRiskResponse.parse({
@@ -82,7 +77,7 @@ router.post("/risk", async (req, res) => {
       maxDrawdown: parseFloat((maxDD * 100).toFixed(4)),
       volatility: parseFloat(vol.toFixed(4)),
       informationRatio: parseFloat(informationRatio.toFixed(4)),
-      sortinoRatio: parseFloat(sortinoRatio.toFixed(4)),
+      sortinoRatio: parseFloat(sortino.toFixed(4)),
     });
     res.json(response);
   } catch (err) {

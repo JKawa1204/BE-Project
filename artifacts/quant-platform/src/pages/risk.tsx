@@ -2,10 +2,12 @@ import { useEffect } from "react";
 import { useCalculateRisk, useGetPortfolio } from "@workspace/api-client-react";
 import { StatBox } from "@/components/ui/StatBox";
 import { formatPercent, formatNumber } from "@/lib/utils";
-import { ShieldAlert, AlertOctagon, Info } from "lucide-react";
+import { ShieldAlert, AlertOctagon, Info, LogIn } from "lucide-react";
+import { useAuth } from "@workspace/replit-auth-web";
 
 export default function Risk() {
-  const { data: assets } = useGetPortfolio();
+  const { isAuthenticated, isLoading: authLoading, login } = useAuth();
+  const { data: assets } = useGetPortfolio({ query: { enabled: isAuthenticated } });
   const { mutate: calcRisk, data: risk, isPending } = useCalculateRisk();
 
   useEffect(() => {
@@ -17,6 +19,19 @@ export default function Risk() {
       calcRisk({ data: { symbols, weights, confidenceLevel: 0.95 } });
     }
   }, [assets, calcRisk]);
+
+  if (authLoading) return <div className="flex h-64 items-center justify-center text-primary font-mono text-sm animate-pulse">Authenticating...</div>;
+
+  if (!isAuthenticated) {
+    return (
+      <div className="flex flex-col items-center justify-center h-64 gap-4">
+        <p className="text-muted-foreground font-mono">Sign in to view risk metrics for your portfolio</p>
+        <button onClick={login} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 transition-colors font-semibold text-sm">
+          <LogIn className="w-4 h-4" /> Sign in
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

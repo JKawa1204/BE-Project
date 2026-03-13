@@ -2,12 +2,14 @@ import { useState } from "react";
 import { useGetPortfolio, useAddAsset, useDeleteAsset } from "@workspace/api-client-react";
 import { Badge } from "@/components/ui/Badge";
 import { formatCurrency, formatPercent, cn } from "@/lib/utils";
-import { Plus, Trash2, Search } from "lucide-react";
+import { Plus, Trash2, Search, LogIn } from "lucide-react";
 import { useQueryClient } from "@tanstack/react-query";
+import { useAuth } from "@workspace/replit-auth-web";
 
 export default function Portfolio() {
   const queryClient = useQueryClient();
-  const { data: assets, isLoading } = useGetPortfolio();
+  const { isAuthenticated, isLoading: authLoading, login } = useAuth();
+  const { data: assets, isLoading } = useGetPortfolio({ query: { enabled: isAuthenticated } });
   const { mutate: addAsset, isPending: isAdding } = useAddAsset();
   const { mutate: deleteAsset, isPending: isDeleting } = useDeleteAsset();
   
@@ -17,7 +19,23 @@ export default function Portfolio() {
     assetName: "", symbol: "", assetType: "stock" as "stock" | "option", quantity: 0, buyPrice: 0
   });
 
-  const filteredAssets = assets?.filter(a => a.symbol.toLowerCase().includes(search.toLowerCase()) || a.assetName.toLowerCase().includes(search.toLowerCase())) || [];
+  const filteredAssets = assets?.filter(a =>
+    a.symbol.toLowerCase().includes(search.toLowerCase()) ||
+    a.assetName.toLowerCase().includes(search.toLowerCase())
+  ) || [];
+
+  if (authLoading) return <div className="flex h-64 items-center justify-center text-primary font-mono text-sm animate-pulse">Authenticating...</div>;
+
+  if (!isAuthenticated) {
+    return (
+      <div className="flex flex-col items-center justify-center h-64 gap-4">
+        <p className="text-muted-foreground font-mono">Sign in to manage your portfolio</p>
+        <button onClick={login} className="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary/10 border border-primary/30 text-primary hover:bg-primary/20 transition-colors font-semibold text-sm">
+          <LogIn className="w-4 h-4" /> Sign in
+        </button>
+      </div>
+    );
+  }
 
   const handleAdd = (e: React.FormEvent) => {
     e.preventDefault();
