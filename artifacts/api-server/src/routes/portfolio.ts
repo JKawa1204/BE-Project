@@ -13,7 +13,7 @@ import { calcReturns, sharpeRatio, historicalVolatility } from "../lib/finance.j
 
 const router = Router();
 
-function requireAuth(req: any, res: any): string | null {
+export function requireAuth(req: any, res: any): string | null {
   if (!req.isAuthenticated()) {
     res.status(401).json({ error: "Unauthorized. Please log in." });
     return null;
